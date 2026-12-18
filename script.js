@@ -1,6 +1,23 @@
 const header = document.querySelector(".site-header");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const readingsCard = document.querySelector(".readings");
+if (readingsCard && !reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  readingsCard.addEventListener("pointermove", (event) => {
+    const bounds = readingsCard.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    readingsCard.style.setProperty("--tilt-x", `${(0.5 - y) * 6}deg`);
+    readingsCard.style.setProperty("--tilt-y", `${(x - 0.5) * 8}deg`);
+    readingsCard.style.setProperty("--pointer-x", `${x * 100}%`);
+    readingsCard.style.setProperty("--pointer-y", `${y * 100}%`);
+  }, { passive: true });
+  readingsCard.addEventListener("pointerleave", () => {
+    readingsCard.style.removeProperty("--tilt-x");
+    readingsCard.style.removeProperty("--tilt-y");
+  });
+}
+
 // The bar hides while you read down and returns when you scroll up.
 let lastY = window.scrollY;
 let ticking = false;
@@ -270,15 +287,13 @@ if (themeButton) {
 }
 
 
-// The work diagrams: click a step, or press play, and the path lights up to it.
+// The work diagrams: select a step and the path lights up to it.
 document.querySelectorAll(".dx").forEach((dx) => {
   const steps = [...dx.querySelectorAll(".dnode, .dim")];
   const detail = dx.querySelector(".dx__detail-text");
-  const play = dx.querySelector(".dx__play");
   const radarParts = [...dx.querySelectorAll(".radar__pt, .radar__axis, .radar__label")];
   let timer = 0;
   let idle = 0;
-  const stop = () => { clearInterval(timer); timer = 0; if (play) play.textContent = "Replay"; };
   const show = (i) => {
     steps.forEach((s, k) => {
       s.classList.toggle("is-done", k < i);
@@ -292,7 +307,6 @@ document.querySelectorAll(".dx").forEach((dx) => {
     clearInterval(timer);
     let i = 0;
     show(0);
-    if (play) play.textContent = "Playing on a loop";
     timer = setInterval(() => {
       i += 1;
       if (i >= steps.length + 1) { i = 0; show(0); return; }
@@ -303,13 +317,11 @@ document.querySelectorAll(".dx").forEach((dx) => {
   steps.forEach((s, i) => {
     s.querySelector("button")?.addEventListener("click", () => {
       clearInterval(timer); clearTimeout(idle);
-      if (play) play.textContent = "Replay";
       show(i);
       if (!reduceMotion) idle = setTimeout(() => { if (!dx.hidden) run(); }, 9000);
     });
   });
   dx.querySelectorAll(".radar__pt").forEach((p) => p.addEventListener("click", () => show(Number(p.dataset.i))));
-  play?.addEventListener("click", () => { clearTimeout(idle); run(); });
   show(0);
   if (!reduceMotion) {
     new MutationObserver(() => { if (!dx.hidden) run(); else { clearInterval(timer); clearTimeout(idle); } }).observe(dx, { attributes: true, attributeFilter: ["hidden"] });

@@ -112,6 +112,35 @@ html:not(.js) .theme-toggle { display: none; }
 .reading-row__to { display: block; margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .reading-row__where { justify-self: end; font-size: var(--text-sm); color: var(--color-muted); }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .readings {
+    position: relative;
+    transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 500ms var(--ease-out);
+    animation: readings-enter 800ms var(--ease-out) 180ms both;
+  }
+  .readings::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(circle at var(--pointer-x, 50%) var(--pointer-y, 50%), color-mix(in oklab, var(--color-cool) 16%, transparent), transparent 42%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-short) var(--ease-out);
+  }
+  .readings:hover::before { opacity: 1; }
+  .readings__head, .readings__list { position: relative; z-index: 2; }
+  .readings__list { transform-style: preserve-3d; }
+  .reading-row { transform: translateZ(0); transition: background-color var(--dur-short) var(--ease-out), transform 300ms var(--ease-out); }
+  .reading-row:hover { transform: translateZ(8px); }
+  @keyframes readings-enter {
+    from { opacity: 0; transform: perspective(1200px) rotateX(8deg) rotateY(-7deg) translateY(18px); }
+    to { opacity: 1; transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); }
+  }
+}
+
 @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------- profile ---------- */
@@ -300,15 +329,9 @@ html:not(.js) .project + .project { margin-top: var(--section-gap-s); }
 .js .dnode__more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .dnode:not(:last-child)::after { content: ""; position: absolute; left: 100%; top: calc(var(--space-md) + 14px); width: var(--space-xl); height: var(--rule-hair); background: var(--color-rule-2); transition: background-color var(--dur-short) var(--ease-out); }
 .dnode.is-done:not(:last-child)::after { background: var(--color-cool); }
-/* unslop-anything-ignore status-dot */
-.dnode:not(:last-child)::before { content: ""; position: absolute; left: 100%; top: calc(var(--space-md) + 11px); z-index: 1; width: 7px; height: 7px; border-radius: 50%; background: var(--color-cool); opacity: 0; }
-@media (prefers-reduced-motion: no-preference) { .dnode.is-done:not(:last-child)::before { animation: packet 1300ms var(--ease-in-out) infinite; } }
-@keyframes packet { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(calc(var(--space-xl) - 7px)); } }
 .dx.is-flagged .dnode--out { opacity: 0.45; }
 
-.dx__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
-.dx__hint { font-size: var(--text-sm); color: var(--color-muted); }
-html:not(.js) .dx__bar, html:not(.js) .dx__detail, html:not(.js) .gate__btns { display: none; }
+html:not(.js) .dx__detail, html:not(.js) .gate__btns { display: none; }
 .dx__detail { max-width: 70ch; min-height: 5.5rem; padding: var(--space-md) var(--space-lg); border-left: 2px solid var(--color-cool); background: var(--color-paper-2); color: var(--color-ink-2); }
 .dx__detail strong { display: block; margin-bottom: var(--space-3xs); color: var(--color-ink); font-weight: 500; }
 
@@ -427,8 +450,6 @@ html:not(.js) .dx__bar, html:not(.js) .dx__detail, html:not(.js) .gate__btns { d
   .dmap { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .dnode__btn { min-height: 0; }
   .dnode:not(:last-child)::after { left: calc(var(--space-md) + 14px); top: 100%; width: var(--rule-hair); height: var(--space-lg); }
-  .dnode:not(:last-child)::before { left: calc(var(--space-md) + 11px); top: 100%; }
-  @keyframes packet { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 1; transform: translateY(calc(var(--space-lg) - 7px)); } }
   .radar { grid-template-columns: minmax(0, 1fr); }
   .race__row { grid-template-columns: minmax(0, 1fr) 8.5rem; }
   .race__label { grid-column: 1 / -1; }
